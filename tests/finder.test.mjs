@@ -190,3 +190,68 @@ test('ファイルが無い: 要確認にして、今のガイドの値をその
   assert.equal(r.code, 'int x = 1;');
   assert.equal(r.foundLine, null);
 });
+
+// ---- ゲームのコードには行の後ろにコメントがある。カードの行はコメントを省いて書いてある ----
+const writeFixture = (rel, content) => {
+  const p = path.join(root, rel);
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, content);
+};
+
+test('後ろのコメント: コメントを除くと同じ行なら見つける（コードの行はコメントを除いた形）', () => {
+  writeFixture('Comment.cpp', [
+    '// head',
+    '\t\tconst float ATTACK_DAMAGE = 50.0f;\t// 2 hits',
+    '#define CAMERA_FOLLOW_RATE\t(0.15f)\t\t/* 追従 */',
+  ].join('\r\n'));
+  const r = locateCard(card({ file: 'Comment.cpp', find: 'const float ATTACK_DAMAGE = 50.0f;', lineHint: '43' }), { root });
+  assert.equal(r.status, 'ok');
+  assert.equal(r.foundLine, 2);
+  assert.equal(r.matchKind, 'comment');
+  assert.equal(r.code, 'const float ATTACK_DAMAGE = 50.0f;');
+
+  const r2 = locateCard(card({ file: 'Comment.cpp', find: '#define CAMERA_FOLLOW_RATE (0.15f)', lineHint: '14' }), { root });
+  assert.equal(r2.status, 'ok');
+  assert.equal(r2.foundLine, 3);
+  assert.equal(r2.code, '#define CAMERA_FOLLOW_RATE\t(0.15f)');
+});
+
+test('後ろのコメント: コメントで始まる行（//PlayAudio）も、後ろのコメントを除いて見つける', () => {
+  writeFixture('Bgm.cpp', [
+    '\t//PlayAudio(g_BgmID);\t\t\t//ループなし',
+    '\t//PlayAudio(g_BgmID, true);\t//ループあり',
+  ].join('\n'));
+  const r = locateCard(card({ file: 'Bgm.cpp', find: '//PlayAudio(g_BgmID, true);', lineHint: '73' }), { root });
+  assert.equal(r.status, 'ok');
+  assert.equal(r.foundLine, 2);
+  assert.equal(r.code, '//PlayAudio(g_BgmID, true);');
+});
+
+test('後ろがコメントでなければ見つけない', () => {
+  writeFixture('Two.cpp', 'int a = 1; int b = 2;\n');
+  const r = locateCard(card({ file: 'Two.cpp', find: 'int a = 1;', lineHint: '1' }), { root });
+  assert.equal(r.status, 'missing-line');
+});
+
+test('そのまま同じ行があれば、コメント付きの行より先に選ぶ', () => {
+  writeFixture('Both.cpp', ['int a = 1; // x', 'int a = 1;'].join('\n'));
+  const r = locateCard(card({ file: 'Both.cpp', find: 'int a = 1;', lineHint: '1' }), { root });
+  assert.equal(r.foundLine, 2);
+  assert.equal(r.matchKind, 'exact');
+});
+
+test('「...」で終わる行: その前までが同じ行の始まりなら見つけ、コードの行はカードのまま', () => {
+  writeFixture('Wic.cpp', ['// a', '\tLoadFromWICFile(L"asset\\\\texture\\\\title00.png", WIC_FLAGS_NONE, &metadata, image);'].join('\n'));
+  const find = 'LoadFromWICFile(L"asset\\\\texture\\\\title00.png", ...';
+  const r = locateCard(card({ file: 'Wic.cpp', find, lineHint: '29' }), { root });
+  assert.equal(r.status, 'ok');
+  assert.equal(r.foundLine, 2);
+  assert.equal(r.matchKind, 'prefix');
+  assert.equal(r.code, find);
+});
+
+test('strict: 設計どおり「前後の空白を除いて同じ」だけで探す', () => {
+  writeFixture('Strict.cpp', 'const float X = 1.0f; // c\n');
+  const r = locateCard(card({ file: 'Strict.cpp', find: 'const float X = 1.0f;', lineHint: '1' }), { root, strict: true });
+  assert.equal(r.status, 'missing-line');
+});
