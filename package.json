@@ -1,0 +1,11 @@
+{
+  "name": "otakara-code-guide",
+  "private": true,
+  "type": "module",
+  "description": "オタカラ探犬隊 コードガイド（行番号を毎日自動で直す版）",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node --test tests/",
+    "build": "node scripts/build.mjs --game game --out site"
+  }
+}
