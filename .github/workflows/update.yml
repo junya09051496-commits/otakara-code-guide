@@ -1,0 +1,62 @@
+name: コードガイドを更新
+
+on:
+  schedule:
+    - cron: '0 21 * * *' # 毎日 6:00（日本時間）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ガイドの置き場を読む
+        uses: actions/checkout@v4
+
+      - name: ゲームの置き場を読む（game/ に、最新の1つだけ）
+        uses: actions/checkout@v4
+        with:
+          repository: user-0517/HewProject
+          ref: main
+          token: ${{ secrets.GAME_REPO_TOKEN }}
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Node を用意する
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: テスト
+        run: npm test
+
+      - name: ページを組み立てる
+        run: node scripts/build.mjs --game game --out site
+
+      - name: Pages の準備
+        uses: actions/configure-pages@v5
+
+      - name: ページを上げる
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: GitHub Pages に出す
+        id: deployment
+        uses: actions/deploy-pages@v4
