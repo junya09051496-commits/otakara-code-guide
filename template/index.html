@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>オタカラ探犬隊 コードガイド</title>
+<meta name="claude:search" content="チーム開発中のDirectX11ゲーム「オタカラ探犬隊」のやさしいコード案内。ゲーム画面の絵で各部分の担当ファイルを示し、担当ごとのタブで変えられる値を実際のコード行つきのカードで紹介する。お宝がスコアになるまでの流れ、全ファイル一覧、用語集、注意点もあり、チームの進行管理シートへのリンクもある開発者向けガイド。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: 初めてコードを触るメンバーでも迷わない、やさしい案内
+   IDEA 遺跡探検の「案内板」: 画面の絵に番号札、担当ごとの入口、コード行は黄色い付箋
+   PICTURE ゲーム画面の見取り図(床・壁・お宝・犬・搬出口・UI)に番号を振り、横の凡例がファイルを教える
+   COLOUR 白地、墨 #1b1d22、藍 #2b3f8f が主、宝の金 #e8a400 が「ここを変える」、石色 #d9d2c3 の床
+   TYPE M PLUS Rounded 1c 800(見出し) + Noto Sans JP(本文)
+   LAYOUT 題と3ステップ → 画面の絵(左)+凡例(右) → 担当タブとカード → 流れ → 一覧。600px以下は縦積み */
+/* 色は進行管理シートの「和（墨）」にそろえる: 墨の黒い地・深い赤の帯・温かみのある白い字・金の飾り */
+:root{color-scheme:dark;--bg:#141414;--ink:#EEEAE4;--sub:#A29D97;--rule:#2E2E2E;--ind:#E06A72;--indbg:#2A1618;--gold:#B08D57;--goldbg:#3A2F1A;--panel:#1C1C1C;--grey:#8F857B;--stone:#3a372f;--stone2:#332f28;--wall:#8c7a62;--band:#4E1218;--on-band:#FBEFE6;--on-band-sub:#D9BFB8;--accent:#8E1B28}
+a{color:var(--ind)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"M PLUS Rounded 1c","Noto Sans JP",sans-serif;font-weight:800;line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,46px)}
+h2{font-size:clamp(23px,3vw,30px);margin-bottom:6px}
+h3{font-size:18px}
+p{margin:0 0 10px;max-width:70ch}
+.band{padding:clamp(26px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--panel)}
+.top{background:var(--band);color:var(--on-band);border-bottom:1px solid var(--gold)}
+.top p{color:var(--on-band-sub);font-size:17px;margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:18px;padding:0;list-style:none}
+.steps li{background:rgba(0,0,0,.22);border:1px solid #6A2A30;border-radius:12px;padding:12px 14px;color:var(--on-band);display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;align-items:start}
+.steps li b{font:800 20px "M PLUS Rounded 1c",sans-serif;background:var(--gold);color:#141414;border-radius:50%;width:1.7em;height:1.7em;display:grid;place-items:center}
+.small{font-size:13px;color:var(--sub)}
+.sheet{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:11px 18px;border-radius:999px;background:var(--gold);color:#141414;font-weight:700;text-decoration:none;min-height:44px}
+.sheet:hover,.sheet:focus-visible{background:#C9A46A;outline:2px solid var(--on-band)}
+.top .small{color:var(--on-band-sub)}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--ind);text-decoration:none;font-weight:700;font-size:14px;padding:8px 12px;border-radius:999px;background:var(--indbg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.scr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:16px}
+.screen{border-radius:14px;overflow:hidden;border:3px solid var(--ink);background:var(--stone)}
+.screen svg{display:block;width:100%;height:auto}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.legend button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:2.1em minmax(0,1fr);gap:10px;align-items:center;width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);min-height:44px}
+.legend button:hover,.legend button:focus-visible{border-color:var(--ind);background:var(--indbg)}
+.legend .n{font:800 15px "M PLUS Rounded 1c",sans-serif;background:var(--gold);color:#141414;border-radius:50%;width:1.9em;height:1.9em;display:grid;place-items:center}
+.legend .f{display:block;font:13px ui-monospace,Consolas,monospace;color:var(--ind)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.tab{font:700 15px "Noto Sans JP",sans-serif;padding:10px 16px;border-radius:999px;border:1.5px solid var(--ind);background:var(--bg);color:var(--ind);cursor:pointer;min-height:44px}
+.tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--on-band)}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start;margin-bottom:18px}
+.files{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.files li{padding:8px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--rule)}
+.files code{color:var(--ind);font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.card h3 .where{display:block;font:13px ui-monospace,Consolas,monospace;color:var(--sub);font-weight:400;margin-top:4px}
+.line{font:14px/1.5 ui-monospace,Consolas,monospace;background:var(--panel);border-radius:6px;padding:8px 10px;overflow-x:auto;white-space:pre}
+mark{background:var(--goldbg);color:var(--ink);outline:2px solid var(--gold);border-radius:3px;padding:0 2px}
+.what{margin:0}
+.ex{margin:0;font-size:15px;padding:6px 10px;border-left:4px solid var(--gold);background:var(--goldbg);border-radius:0 6px 6px 0}
+.ex:empty{display:none}
+.check{display:inline-block;margin-left:8px;padding:0 8px;border-radius:999px;border:1px solid var(--ind);background:var(--indbg);color:var(--ind);font:700 12px/1.7 "Noto Sans JP",sans-serif}
+.track{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;counter-reset:t}
+.track li{counter-increment:t;position:relative;background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:12px 14px 12px}
+.track li::before{content:counter(t);font:800 14px "M PLUS Rounded 1c",sans-serif;color:var(--on-band);background:var(--accent);border-radius:50%;width:1.8em;height:1.8em;display:grid;place-items:center;margin-bottom:6px}
+.track code{display:block;font-size:13px;color:var(--ind);margin-top:6px;overflow-wrap:anywhere}
+.flows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:24px}
+.scenes{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-top:12px}
+.scene{flex:1 1 150px;background:var(--bg);border:2px solid var(--ind);border-radius:12px;padding:10px 12px}
+.scene b{font-family:"M PLUS Rounded 1c",sans-serif}
+.scene code{display:block;font-size:13px;color:var(--ind)}
+.to{align-self:center;color:var(--sub);font-weight:700}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.group{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:12px 16px}
+.group h3{margin-bottom:6px}
+.group dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;font-size:15px}
+.group dt{font:13px/1.9 ui-monospace,Consolas,monospace;color:var(--ind);font-weight:700}
+.group dd{margin:0}
+.group.off dt{color:var(--grey)}
+details summary{cursor:pointer;font-weight:700;padding:6px 0}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;margin:8px 0 0;position:relative;font:14px/1.55 ui-monospace,Consolas,monospace}
+.copy{position:absolute;top:6px;right:6px;font:700 13px "Noto Sans JP",sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px}
+.how .card ol{margin:0;padding-left:1.3em}
+.dict{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.dict div{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:10px 14px}
+.dict b{font-family:"M PLUS Rounded 1c",sans-serif}
+ul.warn{padding:0;list-style:none;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:10px}
+ul.warn li{padding:12px 14px;border-left:4px solid var(--gold);background:var(--goldbg);border-radius:0 8px 8px 0}
+code{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+footer{font-size:13px;color:var(--sub)}
+@media(max-width:860px){.scr,.intro{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.group dl{grid-template-columns:minmax(0,1fr)}.group dd{margin-bottom:6px}}
+</style>
+</head>
+<body>
+
+<header class="band top"><div class="wrap">
+  <h1>オタカラ探犬隊 コードガイド</h1>
+  <p>「ゲームのここを変えたい」と思ったときに、どのファイルの何行目を書き換えればいいかがわかるページです。</p>
+  <ol class="steps">
+    <li><b>1</b><span>下の<strong>ゲーム画面の絵</strong>か<strong>担当タブ</strong>で、変えたい部分を探す</span></li>
+    <li><b>2</b><span>カードに書いてあるファイルを開き、<strong>黄色の数字</strong>を書き換える</span></li>
+    <li><b>3</b><span>Visual Studio でビルドして（F5）、動きを確かめる</span></li>
+  </ol>
+  <a class="sheet" href="https://onedozen-1bc14.web.app/" target="_blank" rel="noopener">進行管理シートを開く ↗</a>
+  <p class="small" style="margin-top:12px">タスクや不具合は進行管理シートへ。合言葉はチームのリンクから入ってください。</p>
+  <p class="small">行番号は毎朝ゲームのコードを読み直して直しています（<span id="asof">__CODE_AS_OF__</span>）。ずれていたら、カードの黄色い行の文字で検索（Ctrl+F）してください。</p>
+  <p class="small" id="checknote" hidden>「要確認」の札が付いたカードは、今のコードで同じ行が見つからなかった物です。前の値のまま出しています。</p>
+</div></header>
+
+<nav class="scroll" aria-label="目次">
+  <a href="#screen">画面の絵</a><a href="#roles">担当から探す</a><a href="#flows">仕組みの流れ</a><a href="#how">新しく足す</a><a href="#all">全ファイル</a><a href="#words">用語</a><a href="#warn">注意</a><a href="https://onedozen-1bc14.web.app/" target="_blank" rel="noopener">進行管理シート ↗</a>
+</nav>
+
+<section class="band" id="screen"><div class="wrap">
+  <h2>ゲーム画面のどこが、どのファイル？</h2>
+  <p>番号を押すと、その部分の「変えられる値」に飛びます。</p>
+  <div class="scr">
+    <div class="screen"><svg id="mock" viewBox="0 0 1280 720" role="img" aria-label="ゲーム画面の見取り図。番号つきで各部分を示している"></svg></div>
+    <ul class="legend" id="legend"></ul>
+  </div>
+</div></section>
+
+<section class="band alt" id="roles"><div class="wrap">
+  <h2>担当から探す</h2>
+  <p>自分の担当を選ぶと、触るファイルと変えられる値だけが出ます。進行管理シートのタスクやバグで「関連するコード」を選んでおくと、「コードガイドを見る」からこのタブに直接飛べます。</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="intro"><div><h3 id="rtitle"></h3><p id="rdesc" style="margin-top:6px"></p></div><ul class="files" id="rfiles"></ul></div>
+  <div class="cards" id="cards"></div>
+</div></section>
+
+<section class="band" id="flows"><div class="wrap">
+  <h2>仕組みの流れ</h2>
+  <p>「どのファイルが、どの順番で動いているか」を、ゲームの出来事で追いかけます。</p>
+  <div class="flows">
+    <div><h3>お宝がスコアになるまで</h3><ol class="track" id="t1"></ol></div>
+    <div><h3>壁を壊すと時間が減るまで</h3><ol class="track" id="t2"></ol></div>
+  </div>
+  <h3 style="margin-top:28px">画面の切り替わり</h3>
+  <div class="scenes">
+    <div class="scene"><b>タイトル</b><code>Title.cpp</code><span class="small">Enter / B で次へ</span></div><span class="to">→</span>
+    <div class="scene"><b>ロビー</b><code>Lobby.cpp</code><span class="small">オンラインの時だけ。R で準備、リーダーが Enter で開始</span></div><span class="to">→</span>
+    <div class="scene"><b>ゲーム</b><code>Game.cpp</code><span class="small">時間切れで次へ</span></div><span class="to">→</span>
+    <div class="scene"><b>リザルト</b><code>Result.cpp</code><span class="small">Enter / B でタイトルへ</span></div>
+  </div>
+  <p class="small" style="margin-top:10px">切り替えの命令は <code>Manager.cpp</code> の <code>SetScene</code>、黒いフェードは <code>fade.cpp</code>。ソロ（Debug）ではロビーを飛ばします。</p>
+</div></section>
+
+<section class="band alt" id="how"><div class="wrap">
+  <h2>新しく足したいとき</h2>
+  <div class="how">
+    <div class="card"><h3>ステージに物を1つ置く</h3>
+      <p class="what">置く場所は <code>Player.cpp</code> の <code>InitPlayer()</code> の中。下をコピーして、位置とモデル名を変えるだけです。</p>
+<pre><button class="copy">コピー</button><code>GameObject* obj = new GameObject();  // これだけで登録される
+
+Transform* t = new Transform();
+t-&gt;position = { 10, 0, 5 };   // 置く場所（x, 高さ, z）
+t-&gt;size     = { 1, 1, 1 };    // 大きさ
+obj-&gt;AddComponent(t);
+
+obj-&gt;AddComponent(new Mesh("asset\\model\\object01.fbx")); // 見た目
+obj-&gt;AddComponent(new Collision());  // ぶつかれるようにする</code></pre></div>
+
+    <div class="card"><h3>「触れたら何か起きる物」を作る</h3>
+      <p class="what">スイッチ・トラップ・脱出口など。<code>TreasureCollecterComponent.cpp</code>（搬出口）がいちばん短いお手本です。</p>
+<pre><button class="copy">コピー</button><code>// Switch.h
+#include "ComponentClass.h"
+class Switch : public Component {
+public:
+    void OnTriggerEnter(Collision* other) override;
+};
+
+// Switch.cpp
+void Switch::OnTriggerEnter(Collision* other) {
+    Player* p = other-&gt;GetOwner()-&gt;GetComponent&lt;Player&gt;();
+    if (!p) return;        // 犬以外なら何もしない
+    // ここに「扉を開ける」などを書く
+}
+
+// 置くとき：上の「物を置く」に2行足す
+//   Collision* c = new Collision(); c-&gt;isTrigger = true;
+//   obj-&gt;AddComponent(new Switch());</code></pre>
+      <p class="small" style="margin:8px 0 0">新しい .cpp は Visual Studio の「既存の項目を追加」でプロジェクトに入れてください。入れないとビルドされません。</p></div>
+
+    <div class="card"><h3>画面（シーン）を増やす</h3>
+      <ol>
+        <li><code>Title.cpp</code> と <code>Title.h</code> をコピーして名前を変える（例：<code>StageSelect</code>）</li>
+        <li><code>Manager.h</code> の <code>enum SCENE</code> に <code>SCENE_SELECT</code> を1行足す</li>
+        <li><code>Manager.cpp</code> の switch 4か所に、<code>case SCENE_SELECT:</code> を1つずつ足す</li>
+        <li>移りたいところで <code>SetFade(40, color, FADE_OUT, SCENE_SELECT);</code></li>
+      </ol></div>
+
+    <div class="card"><h3>音を鳴らす</h3>
+<pre><button class="copy">コピー</button><code>static int g_Se = LoadAudio("asset\\Audio\\wan.wav"); // 最初に1回
+PlayAudio(g_Se);          // 鳴らしたい瞬間に（1回）
+PlayAudio(g_Se, true);    // ずっと繰り返す（BGM）
+UnloadAudio(g_Se);        // 画面を抜けるときに</code></pre>
+      <p class="small" style="margin:8px 0 0">使えるのは WAV。<code>asset/Audio</code> に bgm・explosion・over・pause・title・tyakuti・wan があります。</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="all"><div class="wrap">
+  <h2>全ファイル一覧</h2>
+  <p>.h と .cpp はセットで1つと数えています。</p>
+  <div class="groups" id="groups"></div>
+  <details style="margin-top:14px"><summary>今は使われていないファイル（触らなくてよい）</summary><div class="groups" id="unused" style="margin-top:10px"></div></details>
+</div></section>
+
+<section class="band alt" id="words"><div class="wrap">
+  <h2>用語のミニ辞典</h2>
+  <div class="dict" id="dict"></div>
+</div></section>
+
+<section class="band" id="warn"><div class="wrap">
+  <h2>つまずきやすいところ</h2>
+  <ul class="warn" id="warnlist"></ul>
+</div></section>
+
+<footer class="band alt"><div class="wrap">仕様書：<a href="https://pewter-cheese-137.notion.site/422faecbb8d881188d45d91f66f5c06c">“オタカラ探犬隊” 仕様書（Notion）</a>　／　コードを読んでまとめたページです。間違いを見つけたら教えてください。</div></footer>
+
+<script type="application/json" id="guide-data">__GUIDE_DATA__</script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ===== 担当と値カード ===== */
+/* 担当（ROLES）とカード（C）は data/cards.json にある。組み立て（scripts/build.mjs）が
+   今のゲームのコードから行番号とコードの行を直して、下の guide-data に埋めこむ。 */
+const GUIDE=JSON.parse(document.getElementById('guide-data').textContent);
+const ROLES=GUIDE.roles.map(r=>[r.id,r.name,r.desc,r.files.map(f=>[f.file,f.what])]);
+// [担当, 名前, ファイル, 行, 実際のコード, 黄色にする部分, 何が決まる, 変えた例, 要確認]
+const C=GUIDE.cards.map(c=>[c.role,c.title,c.file,c.line,c.code,c.hl,c.what,c.ex,c.check]);
+if(C.some(c=>c[8]))document.getElementById('checknote').hidden=false;
+const hl=(code,h)=>{const e=esc(code),x=esc(h),i=e.indexOf(x);return i<0?e:e.slice(0,i)+'<mark>'+x+'</mark>'+e.slice(i+x.length)};
+const tabs=document.getElementById('tabs');
+tabs.innerHTML=ROLES.map(r=>`<button class="tab" role="tab" id="tab-${r[0]}" data-r="${r[0]}" aria-selected="false">${esc(r[1])}</button>`).join('');
+function show(id,scroll){
+  const r=ROLES.find(x=>x[0]===id)||ROLES[0];
+  for(const b of tabs.children)b.setAttribute('aria-selected',b.dataset.r===r[0]);
+  document.getElementById('rtitle').textContent=r[1];
+  document.getElementById('rdesc').textContent=r[2];
+  document.getElementById('rfiles').innerHTML=r[3].map(f=>`<li><code>${esc(f[0])}</code>　${esc(f[1])}</li>`).join('');
+  document.getElementById('cards').innerHTML=C.filter(c=>c[0]===r[0]).map(c=>`<article class="card"><h3>${esc(c[1])}<span class="where">${esc(c[2])}　${/^\d/.test(c[3])?esc(c[3])+'行目':esc(c[3])}${c[8]?'<span class="check" title="今のコードで同じ行が見つからなかったので、前の値のまま出しています">要確認</span>':''}</span></h3><div class="line">${hl(c[4],c[5])}</div><p class="what">${esc(c[6])}</p><p class="ex">${c[7]?'例）'+esc(c[7]):''}</p></article>`).join('');
+  if(scroll)document.getElementById('roles').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  if(location.hash!=='#'+r[0])history.replaceState(null,'','#'+r[0]);
+}
+tabs.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)show(b.dataset.r)});
+const ids=ROLES.map(r=>r[0]);
+const fromHash=()=>{const h=location.hash.slice(1);if(ids.includes(h)){show(h,false);return true}return false};
+if(!fromHash())show('player',false);
+addEventListener('hashchange',fromHash);
+
+/* ===== 画面の絵 ===== */
+const L=[
+[1,'タイマー','GameManager.cpp','time'],[2,'スコア','ScoreManager.cpp','time'],[3,'持っている数 5/20','inventory.cpp','time'],
+[4,'プレイヤーアイコン','UI.cpp','ui'],[5,'エモート（スタンプ）','UI.cpp','ui'],[6,'犬（プレイヤー）','PlayerComponent.cpp','player'],
+[7,'壊せる壁','BreakableClass.cpp','stage'],[8,'お宝','Treasure.cpp','stage'],[9,'搬出口','TreasureCollecterComponent.cpp','stage'],
+[10,'見え方・角度','camera.cpp','camera'],[11,'床と配置','Player.cpp','stage']];
+document.getElementById('legend').innerHTML=L.map(l=>`<li><button data-r="${l[3]}"><span class="n">${l[0]}</span><span>${esc(l[1])}<span class="f">${esc(l[2])}</span></span></button></li>`).join('');
+document.getElementById('legend').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)show(b.dataset.r,true)});
+{
+  let s='';
+  const T=120,ox=40,oy=110;
+  for(let x=0;x<10;x++)for(let z=0;z<5;z++)s+=`<rect x="${ox+x*T}" y="${oy+z*T}" width="${T}" height="${T}" fill="${(x+z)%2?'var(--stone)':'var(--stone2)'}"/>`;
+  const walls=[[1,0,'v'],[3,1,'h'],[2,2,'v'],[5,0,'v'],[6,2,'h'],[4,3,'v'],[8,1,'v'],[7,3,'h'],[1,3,'h'],[9,2,'h'],[3,4,'v'],[6,4,'v']];
+  for(const [x,z,d] of walls){const X=ox+x*T,Y=oy+z*T;s+=d==='v'?`<rect x="${X-9}" y="${Y+4}" width="18" height="${T-8}" rx="3" fill="var(--wall)"/><rect x="${X-9}" y="${Y+4}" width="6" height="${T-8}" fill="#fff" opacity=".18"/>`:`<rect x="${X+4}" y="${Y-9}" width="${T-8}" height="18" rx="3" fill="var(--wall)"/><rect x="${X+4}" y="${Y-9}" width="${T-8}" height="6" fill="#fff" opacity=".18"/>`}
+  const gem=(x,y)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="26" rx="22" ry="6" fill="#000" opacity=".15"/><path d="M-20 -6 L0 -26 L20 -6 L0 24 Z" fill="#e8a400"/><path d="M-20 -6 L0 -26 L0 24 Z" fill="#ffd25a"/><path d="M-20 -6 H20" stroke="#8a5d00" stroke-width="2"/></g>`;
+  for(const [x,z] of [[2,1],[4,0],[7,2],[8,4],[5,3]])s+=gem(ox+x*T+T/2,oy+z*T+T/2);
+  // 搬出口（トロッコ）
+  const gx=ox+0*T+T/2,gy=oy+4*T+T/2;
+  s+=`<g transform="translate(${gx} ${gy})"><ellipse cx="0" cy="34" rx="44" ry="8" fill="#000" opacity=".18"/><path d="M-40 -18 H40 L32 24 H-32 Z" fill="#5d6b80"/><path d="M-40 -18 H40 L37 -6 H-37 Z" fill="#8fa0b8"/><circle cx="-20" cy="28" r="9" fill="#2c3340"/><circle cx="20" cy="28" r="9" fill="#2c3340"/><text x="0" y="-30" text-anchor="middle" font-size="22" font-weight="700" fill="#EEEAE4">搬出口</text></g>`;
+  // 犬
+  const dx=ox+3*T+T/2,dy=oy+2*T+T/2+10;
+  s+=`<g transform="translate(${dx} ${dy})"><ellipse cx="0" cy="34" rx="36" ry="8" fill="#000" opacity=".18"/><ellipse cx="0" cy="10" rx="30" ry="24" fill="#c47a3a"/><circle cx="0" cy="-18" r="24" fill="#d98c48"/><path d="M-22 -30 Q-34 -6 -18 -4 Z" fill="#7a4520"/><path d="M22 -30 Q34 -6 18 -4 Z" fill="#7a4520"/><circle cx="-8" cy="-20" r="3.5" fill="#1b1d22"/><circle cx="8" cy="-20" r="3.5" fill="#1b1d22"/><ellipse cx="0" cy="-10" rx="6" ry="4" fill="#1b1d22"/><path d="M-18 -38 H18 L12 -50 H-12 Z" fill="#2b3f8f"/></g>`;
+  // エモート
+  s+=`<g transform="translate(${dx+70} ${dy-110})"><rect x="-50" y="-30" width="100" height="56" rx="14" fill="#fff" stroke="#1b1d22" stroke-width="3"/><path d="M-18 24 L-30 44 L-2 24 Z" fill="#fff" stroke="#1b1d22" stroke-width="3" stroke-linejoin="round"/><path d="M-20 25 H0" stroke="#fff" stroke-width="5"/><text x="0" y="8" text-anchor="middle" font-size="26" font-weight="800" fill="#d63a6a">Nice!</text></g>`;
+  // UI: タイマー、スコア、アイコン、インベントリ
+  s+=`<rect x="0" y="0" width="1280" height="100" fill="#1b1d22" opacity=".82"/>`;
+  s+=`<rect x="540" y="18" width="200" height="64" rx="12" fill="#000" opacity=".5"/><text x="640" y="66" text-anchor="middle" font-size="46" font-weight="800" fill="#fff" font-family="ui-monospace,Consolas,monospace">03:30</text>`;
+  s+=`<text x="1240" y="64" text-anchor="end" font-size="36" font-weight="800" fill="#ffd25a" font-family="ui-monospace,Consolas,monospace">01080</text>`;
+  ['#e04646','#3a6fe0','#36b06a','#e8c21a'].forEach((c,i)=>{s+=`<circle cx="${60+i*70}" cy="50" r="26" fill="${c}" stroke="#fff" stroke-width="3"/>`});
+  s+=`<rect x="560" y="640" width="160" height="56" rx="12" fill="#1b1d22" opacity=".82"/><text x="640" y="680" text-anchor="middle" font-size="32" font-weight="800" fill="#fff" font-family="ui-monospace,Consolas,monospace">5/20</text>`;
+  // 番号札
+  const tag=(n,x,y)=>`<g transform="translate(${x} ${y})"><circle r="30" fill="#e8a400" stroke="#1b1d22" stroke-width="4"/><text y="11" text-anchor="middle" font-size="32" font-weight="800" fill="#1b1d22">${n}</text></g>`;
+  s+=tag(1,780,50)+tag(2,1080,50)+tag(4,340,50)+tag(3,760,668)+tag(5,dx+160,dy-130)+tag(6,dx-70,dy-40)+tag(7,ox+5*T+40,oy+60)+tag(8,ox+7*T+T/2+56,oy+2*T+T/2-30)+tag(9,gx+80,gy-20)+tag(10,1220,160)+tag(11,ox+9*T+60,oy+4*T+60);
+  s+=`<g transform="translate(1160 160)" opacity=".85"><rect x="-34" y="-20" width="50" height="40" rx="6" fill="#1b1d22"/><path d="M16 -12 L38 -24 V24 L16 12 Z" fill="#1b1d22"/><circle cx="-9" cy="0" r="11" fill="#8fa3ff"/></g>`;
+  document.getElementById('mock').innerHTML=s;
+}
+
+/* ===== 流れ ===== */
+const T1=[['お宝が置かれる','ゲーム開始時にステージを組み立てるときに作られる。','Player.cpp CreateTreasure'],['犬がお宝に触れる','ぶつかった相手が犬なら、お宝を持ち物に入れて見えなくする。','Treasure.cpp OnCollisionEnter'],['持ち物に入る','1匹20個まで。画面下に「5/20」と出る。','inventory.cpp Inventory_AddItem'],['搬出口に入る','持っているお宝の価値を全部足して、持ち物を空にする。','TreasureCollecterComponent.cpp'],['スコアになる','次のフレームで画面の数字に反映。結果画面で4人分と合計を出す。','ScoreManager.cpp AddScore → Result.cpp']];
+const T2=[['SPACE / B を押す','犬の近く（1.5m）の壁を全部探す。','PlayerComponent.cpp Update'],['壁が叩かれる','体力が減ってブルッと揺れる。','BreakableClass.cpp TakeDamage'],['体力が0になる','すり抜けられるようになり、縮みながら消える。','BreakableClass.cpp StartBreak'],['時間が減る','制限時間から5秒引く。','GameManager.cpp TimerAddSeconds']];
+const tr=a=>a.map(x=>`<li><b>${esc(x[0])}</b><br>${esc(x[1])}<code>${esc(x[2])}</code></li>`).join('');
+document.getElementById('t1').innerHTML=tr(T1);document.getElementById('t2').innerHTML=tr(T2);
+
+/* ===== 全ファイル ===== */
+const G=[
+['画面の流れ',[['main.cpp','ゲームの起動と、1秒60回のくり返し'],['Manager','今どの画面かを管理して切り替える'],['Title / Lobby / Game / Result','それぞれの画面'],['fade','画面の切り替えの黒いフェード'],['GameConfig.h','ソロ／オンラインなどの設定']]],
+['ゲームのルールと表示',[['GameManager','制限時間'],['ScoreManager','スコア'],['inventory','持っているお宝'],['UI','アイコンとエモート'],['camera','カメラ'],['Field','古い作りの固定マップ（箱やモデル）']]],
+['遊びの部品',[['Player.cpp','ステージを組み立てる（犬・床・壁・お宝・搬出口）'],['PlayerComponent','犬の操作'],['Treasure','お宝'],['TreasureCollecterComponent','搬出口'],['BreakableClass','壊せる壁']]],
+['部品のしくみ（Unity風）',[['GameobjectClass','部品を入れる「箱」。全部の物をまとめて動かす'],['ComponentClass / CoreClass.h','すべての部品の親'],['TransformClass','位置・回転・大きさ'],['CollisionClass / CollisionManager','当たり判定'],['RigidbodyClass','重力・速度・押し返し'],['MeshClass','3Dモデルを表示する部品']]],
+['土台（ほぼ触らない）',[['direct3d','DirectX の準備と画面の表示'],['shader + .hlsl','描画のしかた（光・色）'],['sprite','2D画像を描く'],['model','FBXモデルの読み込み'],['Audio','音を鳴らす'],['keyboard / Controller','キーボードとパッド'],['Vector2/3/4.h','位置などの数の組']]],
+['通信',[['GameNetwork / NetworkManager','通信の窓口'],['NetworkServer / NetworkClient','サーバー側とプレイヤー側'],['NetworkLobby / NetworkGameState','ロビーの名簿と進み具合'],['NetworkSocket / NetworkPacket.h','送受信の中身（通信担当専用）'],['NetworkConfig.h','人数・ポート'],['GameServer/GameServer.cpp','サーバー用アプリ（別プロジェクト）']]],
+];
+const U=[['使われていない',[['Takara_System','お宝の大・中・小と「運ぶ」しくみ。書いてあるがビルドに入っていない'],['WallClass','古い壁（BreakableClass に置き換え）'],['Otakara.h','古いお宝（Treasure に置き換え）'],['score','古いスコア（ScoreManager に置き換え）'],['ball / Collision.cpp','授業課題のボールと専用の当たり判定'],['Polygon3D / polygon / mouse','授業課題の名残。呼ばれていない']]]];
+const grp=(a,off)=>a.map(g=>`<div class="group${off?' off':''}"><h3>${esc(g[0])}</h3><dl>${g[1].map(f=>`<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl></div>`).join('');
+document.getElementById('groups').innerHTML=grp(G);document.getElementById('unused').innerHTML=grp(U,true);
+
+/* ===== 用語 ===== */
+const D=[['GameObject（ゲームオブジェクト）','ゲームに出てくる「物」1つ。それ自体は空の箱で、部品を付けて中身を決める。'],['コンポーネント（部品）','箱に付ける機能。位置、見た目、当たり判定、操作など。'],['トリガー','ぶつからずに通り抜けられる当たり判定。「入った」ことだけを知らせる。搬出口がこれ。'],['フレーム','画面の1コマ。このゲームは1秒に60フレーム。'],['.h と .cpp','.h は「何があるか」の一覧、.cpp は「中身」。値は両方に書かれていることがある。'],['#define / constexpr','名前つきの決まった数字。ここを変えるとその名前を使う場所全部が変わる。'],['5.0f の f','小数（float）だという印。数字を変えるときも f は残す。'],['ラジアン','角度の単位。3.14 で半回転（180°）。']];
+document.getElementById('dict').innerHTML=D.map(d=>`<div><b>${esc(d[0])}</b><br>${esc(d[1])}</div>`).join('');
+
+/* ===== 注意 ===== */
+const W=[['数字を変えたらビルドし直す','保存しただけでは変わらない。F5 で起動し直す。'],['回転の単位はラジアン','rotation に 90 を入れると90°ではなく約14回転になる。90°は 1.57。'],['new GameObject() は消さない','作った瞬間にゲームに登録される。消したいときは obj->Destroy()。'],['入力はみんな同じ','今は全員がキーボードと1つ目のパッドで動く。犬を増やすと全員そろって動く。'],['オンラインはまだ途中','ロビーからゲームへ移る処理（Lobby_UpdateSceneChange）は書いてあるが、まだ呼ばれていない。読み込み完了の合図（SendLoadingComplete）も送っていないので、ゲームはサーバーの開始を待ったまま止まる。犬の位置などを送り合う処理もまだない。'],['ファイルの文字化け','Shift-JIS と UTF-8 のファイルが混ざっている。保存で文字化けしたら文字コードを確認。']];
+document.getElementById('warnlist').innerHTML=W.map(w=>`<li><b>${esc(w[0])}</b><br>${esc(w[1])}</li>`).join('');
+
+document.addEventListener('click',e=>{const c=e.target.closest('.copy');if(!c)return;const t=c.parentElement.querySelector('code').textContent;navigator.clipboard?.writeText(t).then(()=>{c.textContent='コピーしました';setTimeout(()=>c.textContent='コピー',1500)}).catch(()=>{c.textContent='選択してコピーしてください'})});
+}
+</script>
+</body>
+</html>

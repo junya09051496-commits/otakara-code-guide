@@ -1,0 +1,576 @@
+{
+  "roles": [
+    {
+      "id": "player",
+      "name": "プレイヤー（犬）",
+      "desc": "犬の歩く速さ・攻撃・見た目など、操作キャラまわり。",
+      "files": [
+        {
+          "file": "PlayerComponent.cpp",
+          "what": "操作（歩く・攻撃）"
+        },
+        {
+          "file": "Player.cpp",
+          "what": "犬を作る（位置・モデル）"
+        },
+        {
+          "file": "RigidbodyClass.h",
+          "what": "重力・物理"
+        }
+      ]
+    },
+    {
+      "id": "stage",
+      "name": "ステージ・壁・お宝",
+      "desc": "床・壁・お宝・搬出口の数や置き方。今のステージは乱数で毎回変わるテスト用です。",
+      "files": [
+        {
+          "file": "Player.cpp",
+          "what": "ステージを組み立てる（InitPlayer）"
+        },
+        {
+          "file": "BreakableClass.cpp",
+          "what": "壊せる壁"
+        },
+        {
+          "file": "Treasure.cpp",
+          "what": "お宝を拾う"
+        },
+        {
+          "file": "TreasureCollecterComponent.cpp",
+          "what": "搬出口でスコアにする"
+        }
+      ]
+    },
+    {
+      "id": "time",
+      "name": "時間・スコア",
+      "desc": "制限時間、壁で減る時間、持てる数、スコア。",
+      "files": [
+        {
+          "file": "GameManager.cpp",
+          "what": "制限時間とタイマー表示"
+        },
+        {
+          "file": "ScoreManager.cpp",
+          "what": "スコアの計算と表示"
+        },
+        {
+          "file": "inventory.cpp",
+          "what": "持っているお宝と「5/20」"
+        },
+        {
+          "file": "Result.cpp",
+          "what": "結果画面"
+        }
+      ]
+    },
+    {
+      "id": "camera",
+      "name": "カメラ",
+      "desc": "見下ろす角度・距離・追いかけ方。仕様書の「クォータービュー」に寄せるならここ。",
+      "files": [
+        {
+          "file": "camera.cpp",
+          "what": "カメラのすべて"
+        }
+      ]
+    },
+    {
+      "id": "ui",
+      "name": "UI・演出・音",
+      "desc": "アイコン、エモート、フェード、画像、明るさ、BGM。",
+      "files": [
+        {
+          "file": "UI.cpp",
+          "what": "アイコンとエモート"
+        },
+        {
+          "file": "GameManager.cpp",
+          "what": "タイマーの見た目"
+        },
+        {
+          "file": "Title.cpp / Result.cpp",
+          "what": "タイトル・結果の画像"
+        },
+        {
+          "file": "fade.cpp",
+          "what": "黒いフェード"
+        },
+        {
+          "file": "Game.cpp",
+          "what": "ライトとBGM"
+        }
+      ]
+    },
+    {
+      "id": "net",
+      "name": "通信・設定",
+      "desc": "ソロとオンラインの切り替え、サーバー、人数。",
+      "files": [
+        {
+          "file": "GameConfig.h",
+          "what": "ソロ／オンライン・接続先"
+        },
+        {
+          "file": "NetworkConfig.h",
+          "what": "人数・ポート"
+        },
+        {
+          "file": "Lobby.cpp",
+          "what": "ロビー画面の操作とゲームへの切り替え"
+        },
+        {
+          "file": "Game.cpp",
+          "what": "サーバーの合図までゲームを止める"
+        },
+        {
+          "file": "GameServer/GameServer.cpp",
+          "what": "サーバー用アプリ"
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "role": "player",
+      "title": "歩く速さ",
+      "file": "PlayerComponent.h",
+      "find": "float m_moveSpeed = 5.0f;",
+      "hl": "5.0f",
+      "what": "1秒に5m進む。止まるときはすぐ止まる（慣性なし）。",
+      "ex": "8.0f にすると約1.6倍速く走る",
+      "lineHint": "12"
+    },
+    {
+      "role": "player",
+      "title": "攻撃が届く距離",
+      "file": "PlayerComponent.cpp",
+      "find": "const float ATTACK_RANGE = 1.5f;",
+      "hl": "1.5f",
+      "what": "犬からこの距離にある壁に当たる。向きは関係なく、周りの壁は全部当たる。",
+      "ex": "1.0f にすると壁にくっつかないと当たらない",
+      "lineHint": "42"
+    },
+    {
+      "role": "player",
+      "title": "攻撃力",
+      "file": "PlayerComponent.cpp",
+      "find": "const float ATTACK_DAMAGE = 50.0f;",
+      "hl": "50.0f",
+      "what": "壁の体力は100なので、今は2回叩くと壊れる。",
+      "ex": "100.0f にすると1回で壊れる",
+      "lineHint": "43"
+    },
+    {
+      "role": "player",
+      "title": "攻撃ボタン",
+      "file": "PlayerComponent.cpp",
+      "find": "if (transform && (Keyboard_IsKeyDownTrigger(KK_SPACE) || Pad_Get().IsPressed(PadButton::B)))",
+      "hl": "KK_SPACE",
+      "what": "キーボードはSPACE、パッドはB。",
+      "ex": "KK_SPACE を KK_Z にすると Zキーで攻撃",
+      "lineHint": "40"
+    },
+    {
+      "role": "player",
+      "title": "移動キー",
+      "file": "PlayerComponent.cpp",
+      "find": "if (Keyboard_IsKeyDown(KK_UP))    input.z += 1.0f;",
+      "hl": "KK_UP",
+      "what": "矢印キー4つ＋左スティック。WASD はカメラが使っている。",
+      "ex": "",
+      "lineHint": "66〜69"
+    },
+    {
+      "role": "player",
+      "title": "犬が出てくる位置",
+      "file": "Player.cpp",
+      "find": "t->position = { playerID * 1.5f, 2.0f, 0.0f };",
+      "hl": "2.0f",
+      "what": "{ 横, 高さ, 奥 } の順。高さ2なので少し上から落ちて着地する。",
+      "ex": "playerID * 3.0f にすると仲間との間が広がる",
+      "lineHint": "74"
+    },
+    {
+      "role": "player",
+      "title": "犬の見た目",
+      "file": "Player.cpp",
+      "find": "obj->AddComponent(new Mesh(\"asset\\\\model\\\\character.fbx\"));",
+      "hl": "character.fbx",
+      "what": "asset/model に置いた FBX モデル。",
+      "ex": "新しいモデルを置いて名前を書き換える",
+      "lineHint": "86"
+    },
+    {
+      "role": "player",
+      "title": "重力",
+      "file": "RigidbodyClass.h",
+      "find": "DirectX::XMFLOAT3 m_gravity = { 0.0f, -9.81f, 0.0f };",
+      "hl": "-9.81f",
+      "what": "地球と同じ強さ。重力を使う物すべてに効く。",
+      "ex": "-20.0f にすると落ちるのが速くなる",
+      "lineHint": "42"
+    },
+    {
+      "role": "stage",
+      "title": "壁の多さ",
+      "file": "Player.cpp",
+      "find": "int r_value = 8;",
+      "hl": "8",
+      "what": "0〜9のくじで8以下なら壁を置く。今は約9割の場所に壁がある。",
+      "ex": "5 にすると約6割になり、通れる道が増える",
+      "lineHint": "231"
+    },
+    {
+      "role": "stage",
+      "title": "壁の固さ",
+      "file": "Player.cpp",
+      "find": "float health = 100.0f;",
+      "hl": "100.0f",
+      "what": "壁の体力。攻撃力50なので2回で壊れる。",
+      "ex": "150.0f にすると3回必要",
+      "lineHint": "223"
+    },
+    {
+      "role": "stage",
+      "title": "壁の厚さ",
+      "file": "Player.cpp",
+      "find": "float width = 0.5f;",
+      "hl": "0.5f",
+      "what": "壁の厚み（m）。高さは236行目と253行目の真ん中の 5。",
+      "ex": "",
+      "lineHint": "225"
+    },
+    {
+      "role": "stage",
+      "title": "お宝の多さ",
+      "file": "Player.cpp",
+      "find": "if (_Random(10) <= 2)",
+      "hl": "2",
+      "what": "0〜9のくじで2以下ならお宝を置く。今は約3割のマスに出る。",
+      "ex": "4 にすると約5割に増える",
+      "lineHint": "215"
+    },
+    {
+      "role": "stage",
+      "title": "お宝の価値",
+      "file": "Player.cpp",
+      "find": "Treasure* t = new Treasure(\"Otakara\", 180, 0);",
+      "hl": "180",
+      "what": "( 名前, 価値, 重さ ) の順。今は全部のお宝が180。",
+      "ex": "300 にすると1個で300点",
+      "lineHint": "54"
+    },
+    {
+      "role": "stage",
+      "title": "お宝の見た目",
+      "file": "Player.cpp",
+      "find": "Mesh* m = new Mesh(\"asset\\\\model\\\\tree.fbx\");",
+      "hl": "tree.fbx",
+      "what": "今は木の仮モデルになっている。",
+      "ex": "treasure01.fbx にするとお宝のモデルになる",
+      "lineHint": "35"
+    },
+    {
+      "role": "stage",
+      "title": "搬出口の位置",
+      "file": "Player.cpp",
+      "find": "t->position = { 5,0.5f,0 };",
+      "hl": "5,0.5f,0",
+      "what": "ここに入ると、持っているお宝がスコアになる。",
+      "ex": "",
+      "lineHint": "175"
+    },
+    {
+      "role": "stage",
+      "title": "床の大きさ",
+      "file": "Player.cpp",
+      "find": "Vector3 size = { 5,1,5 };",
+      "hl": "5,1,5",
+      "what": "床1枚の大きさ。134行目で100枚（10×10）並べている。",
+      "ex": "壁やお宝の位置は「5m間隔」で別に決めているので、ここだけ変えるとずれる",
+      "lineHint": "132"
+    },
+    {
+      "role": "stage",
+      "title": "壁が崩れる速さ",
+      "file": "BreakableClass.cpp",
+      "find": "#define BREAK_TIME   (0.25f)",
+      "hl": "0.25f",
+      "what": "壊れてから消えるまでの秒数。14・15行目は叩いたときの揺れ。",
+      "ex": "0.6f にするとゆっくり崩れる",
+      "lineHint": "13"
+    },
+    {
+      "role": "time",
+      "title": "制限時間",
+      "file": "GameManager.cpp",
+      "find": "#define TIMER_DEFAULT_SECONDS (210.0f)",
+      "hl": "210.0f",
+      "what": "秒。0になると結果画面へ。仕様書の案は180秒。",
+      "ex": "180.0f でちょうど3分",
+      "lineHint": "9"
+    },
+    {
+      "role": "time",
+      "title": "タイマーが赤くなる時間",
+      "file": "GameManager.cpp",
+      "find": "XMFLOAT4 color = (g_Remaining <= 10.0f)",
+      "hl": "10.0f",
+      "what": "残りがこの秒数以下になると数字が赤くなる。",
+      "ex": "30.0f で残り30秒から赤",
+      "lineHint": "93"
+    },
+    {
+      "role": "time",
+      "title": "壁を壊すと減る時間",
+      "file": "Player.cpp",
+      "find": "float time = 5.0f;",
+      "hl": "5.0f",
+      "what": "壁1枚につき減る秒数。BreakableClass.h にも 5.0f があるが、今のステージはこっちが使われる。",
+      "ex": "3.0f で仕様書の案どおり",
+      "lineHint": "224"
+    },
+    {
+      "role": "time",
+      "title": "持てるお宝の数",
+      "file": "inventory.h",
+      "find": "#define INVENTORY_MAX_SLOT (20)",
+      "hl": "20",
+      "what": "満杯だとお宝に触れても拾わない。「○/20」の表示も変わる。",
+      "ex": "",
+      "lineHint": "6"
+    },
+    {
+      "role": "time",
+      "title": "スコアの桁数",
+      "file": "ScoreManager.cpp",
+      "find": "#define SCORE_MAX (5)",
+      "hl": "5",
+      "what": "表示できる桁数。",
+      "ex": "6 にすると999999点まで出せる",
+      "lineHint": "8"
+    },
+    {
+      "role": "camera",
+      "title": "見下ろす角度",
+      "file": "camera.cpp",
+      "find": "static float g_Pitch = 1.2f;",
+      "hl": "1.2f",
+      "what": "大きいほど真上から見る。単位はラジアン（1.2 は約69°）。",
+      "ex": "0.8f にすると斜めから見る形になる",
+      "lineHint": "25"
+    },
+    {
+      "role": "camera",
+      "title": "カメラの遠さ",
+      "file": "camera.cpp",
+      "find": "static float g_Distance = 5.75f;",
+      "hl": "5.75f",
+      "what": "犬からカメラまでの距離。",
+      "ex": "10.0f にすると広く見渡せる",
+      "lineHint": "26"
+    },
+    {
+      "role": "camera",
+      "title": "視野の広さ",
+      "file": "camera.cpp",
+      "find": "CameraObject.Fov = 90.0f;",
+      "hl": "90.0f",
+      "what": "見える範囲の角度（度）。",
+      "ex": "60.0f にすると端のゆがみが減る",
+      "lineHint": "62"
+    },
+    {
+      "role": "camera",
+      "title": "追いかける速さ",
+      "file": "camera.cpp",
+      "find": "#define CAMERA_FOLLOW_RATE (0.15f)",
+      "hl": "0.15f",
+      "what": "1.0 でぴったり追いかける。小さいほど、ふわっと遅れてついてくる。",
+      "ex": "",
+      "lineHint": "14"
+    },
+    {
+      "role": "camera",
+      "title": "ズームの限界",
+      "file": "camera.cpp",
+      "find": "#define CAMERA_MAX_DISTANCE (15.0f)",
+      "hl": "15.0f",
+      "what": "プレイヤーが離せる最大距離。15〜18行目に最小距離と角度の限界。",
+      "ex": "",
+      "lineHint": "16"
+    },
+    {
+      "role": "camera",
+      "title": "カメラを固定にする",
+      "file": "camera.cpp",
+      "find": "if (Keyboard_IsKeyDown(KK_A))",
+      "hl": "KK_A",
+      "what": "今は A/D・Q/E・W/S・Z/X と右スティックで自由に動かせる。",
+      "ex": "この関数のキーとスティックの部分を消すと、決めた角度のまま追いかけるだけになる",
+      "lineHint": "Camera_Update()"
+    },
+    {
+      "role": "ui",
+      "title": "タイマーの位置",
+      "file": "GameManager.cpp",
+      "find": "#define TIMER_MARGIN_TOP (60.0f)",
+      "hl": "60.0f",
+      "what": "画面の上からのすき間（ピクセル）。10・11行目で数字の大きさ。",
+      "ex": "",
+      "lineHint": "13"
+    },
+    {
+      "role": "ui",
+      "title": "プレイヤーアイコン",
+      "file": "UI.cpp",
+      "find": "g_IconTexture = LoadTexture(L\"asset\\\\texture\\\\placeholder2.png\");",
+      "hl": "placeholder2.png",
+      "what": "今は仮の画像。大きさは15行目の ICON_SIZE。",
+      "ex": "絵ができたらファイル名を差し替える",
+      "lineHint": "88"
+    },
+    {
+      "role": "ui",
+      "title": "エモートの表示時間",
+      "file": "UI.cpp",
+      "find": "#define EMOTE_POPUP_TIME (2.0f)",
+      "hl": "2.0f",
+      "what": "スタンプが出ている秒数。25行目は消えていく時間。",
+      "ex": "",
+      "lineHint": "24"
+    },
+    {
+      "role": "ui",
+      "title": "フェードの長さ",
+      "file": "Title.cpp",
+      "find": "40,",
+      "hl": "40",
+      "what": "黒くなるまでのフレーム数（60で1秒）。Title.cpp:35、Result.cpp:86・122、GameManager.cpp:54 にもある。",
+      "ex": "20 にするとすばやく切り替わる",
+      "lineHint": "99"
+    },
+    {
+      "role": "ui",
+      "title": "画面の明るさ",
+      "file": "Game.cpp",
+      "find": "d = XMFLOAT4(0.2f, 0.2f, 0.2f, 1.0f);",
+      "hl": "0.2f, 0.2f, 0.2f",
+      "what": "影の部分の明るさ。51行目が光の強さ、44行目が光の向き。",
+      "ex": "0.4f にすると全体が明るくなる",
+      "lineHint": "55"
+    },
+    {
+      "role": "ui",
+      "title": "BGM を流す",
+      "file": "Game.cpp",
+      "find": "//PlayAudio(g_BgmID, true);",
+      "hl": "//",
+      "what": "今は読み込むだけで鳴らしていない。",
+      "ex": "行の先頭の // を消すと bgm.wav がずっと流れる",
+      "lineHint": "73"
+    },
+    {
+      "role": "ui",
+      "title": "タイトルの画像",
+      "file": "Title.cpp",
+      "find": "LoadFromWICFile(L\"asset\\\\texture\\\\title00.png\", ...",
+      "hl": "title00.png",
+      "what": "結果画面の画像は Result.cpp の56行目（result00.png）。",
+      "ex": "",
+      "lineHint": "29"
+    },
+    {
+      "role": "net",
+      "title": "ソロ／オンライン",
+      "file": "GameConfig.h",
+      "find": "constexpr bool DEBUG_MODE = true;",
+      "hl": "true",
+      "what": "true＝1人ですぐゲーム。false＝起動時にサーバーへつなぎ、ロビーへ。Release ビルドは常にオンライン。",
+      "ex": "",
+      "lineHint": "18"
+    },
+    {
+      "role": "net",
+      "title": "つなぐ先",
+      "file": "GameConfig.h",
+      "find": "constexpr bool LOCAL_SERVER_MODE = true;",
+      "hl": "true",
+      "what": "true＝自分のPC（GameServer.exe を同じPCで起動して試す）。false＝下のIPのPC。",
+      "ex": "",
+      "lineHint": "22"
+    },
+    {
+      "role": "net",
+      "title": "サーバーPCのIP",
+      "file": "GameConfig.h",
+      "find": "constexpr const char* LAN_SERVER_IP = \"10.192.122.139\";",
+      "hl": "10.192.122.139",
+      "what": "サーバー役のPCが変わったら書き換える。",
+      "ex": "",
+      "lineHint": "44"
+    },
+    {
+      "role": "net",
+      "title": "テストの人数",
+      "file": "GameConfig.h",
+      "find": "constexpr int DEBUG_PLAYER_COUNT = 1;",
+      "hl": "1",
+      "what": "ソロで出す犬の数。",
+      "ex": "2 にすると2匹出るが、同じキーで一緒に動く",
+      "lineHint": "58"
+    },
+    {
+      "role": "net",
+      "title": "参加人数",
+      "file": "NetworkConfig.h",
+      "find": "constexpr int MIN_PLAYER = 2;",
+      "hl": "2",
+      "what": "この人数がそろわないと始められない。最大は11行目の4。",
+      "ex": "",
+      "lineHint": "8"
+    },
+    {
+      "role": "net",
+      "title": "カウントダウン",
+      "file": "NetworkServer.h",
+      "find": "uint32_t m_countdownTime = 3000;",
+      "hl": "3000",
+      "what": "開始前のカウントダウン（ミリ秒。3000で3秒）。",
+      "ex": "",
+      "lineHint": "113"
+    },
+    {
+      "role": "net",
+      "title": "ポート番号",
+      "file": "NetworkConfig.h",
+      "find": "constexpr int PORT = 50000;",
+      "hl": "50000",
+      "what": "本体とサーバーで共通の番号。つながらないときに疑う。",
+      "ex": "",
+      "lineHint": "17"
+    },
+    {
+      "role": "net",
+      "title": "ロビーからゲームへ移る",
+      "file": "Lobby.cpp",
+      "find": "static void Lobby_UpdateSceneChange()",
+      "hl": "Lobby_UpdateSceneChange",
+      "what": "サーバーが読み込みに入ったら、黒いフェードでゲーム画面へ移る処理。書いてあるが、まだどこからも呼ばれていないので動かない。",
+      "ex": "204行目の Lobby_UpdateLoadingState(); の次に Lobby_UpdateSceneChange(); を1行足すと、ゲーム画面へ移るようになる",
+      "lineHint": "1095"
+    },
+    {
+      "role": "net",
+      "title": "ゲームが動き出す合図",
+      "file": "Game.cpp",
+      "find": "if (!network.CanControlPlayer())",
+      "hl": "CanControlPlayer",
+      "what": "オンラインでは、サーバーが「プレイ中」になるまで操作・タイマー・当たり判定が止まったまま（絵は出る）。プレイ中になるには全員の「読み込み完了」の合図が要るが、ゲーム側からはまだ送っていない。ソロでは関係ない。",
+      "ex": "Game_Initialize() の最後で GetGameNetwork().SendLoadingComplete(); を呼ぶと合図を送れる",
+      "lineHint": "129"
+    }
+  ]
+}
