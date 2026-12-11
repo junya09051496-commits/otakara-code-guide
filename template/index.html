@@ -293,7 +293,7 @@ document.getElementById('legend').addEventListener('click',e=>{const b=e.target.
 }
 
 /* ===== 流れ ===== */
-const T1=[['お宝が置かれる','ゲーム開始時にステージを組み立てるときに作られる。','Player.cpp CreateTreasure'],['犬がお宝に触れる','ぶつかった相手が犬なら、お宝を持ち物に入れて見えなくする。','Treasure.cpp OnCollisionEnter'],['持ち物に入る','1匹20個まで。画面下に「5/20」と出る。','inventory.cpp Inventory_AddItem'],['搬出口に入る','持っているお宝の価値を全部足して、持ち物を空にする。','TreasureCollecterComponent.cpp'],['スコアになる','次のフレームで画面の数字に反映。結果画面で4人分と合計を出す。','ScoreManager.cpp AddScore → Result.cpp']];
+const T1=[['お宝が置かれる','ゲーム開始時にステージを組み立てるときに作られる。','Factory.cpp CreateTreasure'],['犬がお宝に触れる','ぶつかった相手が犬なら、お宝を持ち物に入れて見えなくする。','Treasure.cpp OnCollisionEnter'],['持ち物に入る','1匹20個まで。画面下に「5/20」と出る。','inventory.cpp Inventory_AddItem'],['搬出口に入る','持っているお宝の価値を全部足して、持ち物を空にする。','TreasureCollecterComponent.cpp'],['スコアになる','次のフレームで画面の数字に反映。結果画面で4人分と合計を出す。','ScoreManager.cpp AddScore → Result.cpp']];
 const T2=[['SPACE / B を押す','犬の近く（1.5m）の壁を全部探す。','PlayerComponent.cpp Update'],['壁が叩かれる','体力が減ってブルッと揺れる。','BreakableClass.cpp TakeDamage'],['体力が0になる','すり抜けられるようになり、縮みながら消える。','BreakableClass.cpp StartBreak'],['時間が減る','制限時間から5秒引く。','GameManager.cpp TimerAddSeconds']];
 const tr=a=>a.map(x=>`<li><b>${esc(x[0])}</b><br>${esc(x[1])}<code>${esc(x[2])}</code></li>`).join('');
 document.getElementById('t1').innerHTML=tr(T1);document.getElementById('t2').innerHTML=tr(T2);
@@ -302,7 +302,7 @@ document.getElementById('t1').innerHTML=tr(T1);document.getElementById('t2').inn
 const G=[
 ['画面の流れ',[['main.cpp','ゲームの起動と、1秒60回のくり返し'],['Manager','今どの画面かを管理して切り替える'],['Title / Lobby / Game / Result','それぞれの画面'],['fade','画面の切り替えの黒いフェード'],['GameConfig.h','ソロ／オンラインなどの設定']]],
 ['ゲームのルールと表示',[['GameManager','制限時間'],['ScoreManager','スコア'],['inventory','持っているお宝'],['UI','アイコンとエモート'],['camera','カメラ'],['Field','古い作りの固定マップ（箱やモデル）']]],
-['遊びの部品',[['Player.cpp','ステージを組み立てる（犬・床・壁・お宝・搬出口）'],['PlayerComponent','犬の操作'],['Treasure','お宝'],['TreasureCollecterComponent','搬出口'],['BreakableClass','壊せる壁']]],
+['遊びの部品',[['Player.cpp','ステージを組み立てる（床・壁を並べ、犬・お宝・搬出口を置く）'],['Factory.cpp','犬・お宝・搬出口を1つずつ作る'],['PlayerComponent','犬の操作'],['Treasure','お宝'],['TreasureCollecterComponent','搬出口'],['BreakableClass','壊せる壁']]],
 ['部品のしくみ（Unity風）',[['GameobjectClass','部品を入れる「箱」。全部の物をまとめて動かす'],['ComponentClass / CoreClass.h','すべての部品の親'],['TransformClass','位置・回転・大きさ'],['CollisionClass / CollisionManager','当たり判定'],['RigidbodyClass','重力・速度・押し返し'],['MeshClass','3Dモデルを表示する部品']]],
 ['土台（ほぼ触らない）',[['direct3d','DirectX の準備と画面の表示'],['shader + .hlsl','描画のしかた（光・色）'],['sprite','2D画像を描く'],['model','FBXモデルの読み込み'],['Audio','音を鳴らす'],['keyboard / Controller','キーボードとパッド'],['Vector2/3/4.h','位置などの数の組']]],
 ['通信',[['GameNetwork / NetworkManager','通信の窓口'],['NetworkServer / NetworkClient','サーバー側とプレイヤー側'],['NetworkLobby / NetworkGameState','ロビーの名簿と進み具合'],['NetworkSocket / NetworkPacket.h','送受信の中身（通信担当専用）'],['NetworkConfig.h','人数・ポート'],['GameServer/GameServer.cpp','サーバー用アプリ（別プロジェクト）']]],

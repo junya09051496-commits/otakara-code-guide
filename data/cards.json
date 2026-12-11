@@ -10,7 +10,7 @@
           "what": "操作（歩く・攻撃）"
         },
         {
-          "file": "Player.cpp",
+          "file": "Factory.cpp",
           "what": "犬を作る（位置・モデル）"
         },
         {
@@ -27,6 +27,10 @@
         {
           "file": "Player.cpp",
           "what": "ステージを組み立てる（InitPlayer）"
+        },
+        {
+          "file": "Factory.cpp",
+          "what": "お宝・搬出口・犬を作る"
         },
         {
           "file": "BreakableClass.cpp",
@@ -185,22 +189,22 @@
     {
       "role": "player",
       "title": "犬が出てくる位置",
-      "file": "Player.cpp",
+      "file": "Factory.cpp",
       "find": "t->position = { playerID * 1.5f, 2.0f, 0.0f };",
       "hl": "2.0f",
       "what": "{ 横, 高さ, 奥 } の順。高さ2なので少し上から落ちて着地する。",
       "ex": "playerID * 3.0f にすると仲間との間が広がる",
-      "lineHint": "74"
+      "lineHint": "76"
     },
     {
       "role": "player",
       "title": "犬の見た目",
-      "file": "Player.cpp",
+      "file": "Factory.cpp",
       "find": "obj->AddComponent(new Mesh(\"asset\\\\model\\\\character.fbx\"));",
       "hl": "character.fbx",
       "what": "asset/model に置いた FBX モデル。",
       "ex": "新しいモデルを置いて名前を書き換える",
-      "lineHint": "86"
+      "lineHint": "88"
     },
     {
       "role": "player",
@@ -255,32 +259,32 @@
     {
       "role": "stage",
       "title": "お宝の価値",
-      "file": "Player.cpp",
+      "file": "Factory.cpp",
       "find": "Treasure* t = new Treasure(\"Otakara\", 180, 0);",
       "hl": "180",
       "what": "( 名前, 価値, 重さ ) の順。今は全部のお宝が180。",
       "ex": "300 にすると1個で300点",
-      "lineHint": "54"
+      "lineHint": "55"
     },
     {
       "role": "stage",
       "title": "お宝の見た目",
-      "file": "Player.cpp",
+      "file": "Factory.cpp",
       "find": "Mesh* m = new Mesh(\"asset\\\\model\\\\tree.fbx\");",
       "hl": "tree.fbx",
       "what": "今は木の仮モデルになっている。",
       "ex": "treasure01.fbx にするとお宝のモデルになる",
-      "lineHint": "35"
+      "lineHint": "36"
     },
     {
       "role": "stage",
       "title": "搬出口の位置",
-      "file": "Player.cpp",
+      "file": "Factory.cpp",
       "find": "t->position = { 5,0.5f,0 };",
       "hl": "5,0.5f,0",
       "what": "ここに入ると、持っているお宝がスコアになる。",
       "ex": "",
-      "lineHint": "175"
+      "lineHint": "132"
     },
     {
       "role": "stage",
@@ -426,11 +430,11 @@
       "role": "ui",
       "title": "プレイヤーアイコン",
       "file": "UI.cpp",
-      "find": "g_IconTexture = LoadTexture(L\"asset\\\\texture\\\\placeholder2.png\");",
+      "find": "g_PlayerIcon[i].reset(new UIImage(L\"asset\\\\texture\\\\placeholder2.png\", ICON_SIZE, ICON_SIZE));",
       "hl": "placeholder2.png",
       "what": "今は仮の画像。大きさは15行目の ICON_SIZE。",
       "ex": "絵ができたらファイル名を差し替える",
-      "lineHint": "88"
+      "lineHint": "168"
     },
     {
       "role": "ui",
@@ -566,11 +570,11 @@
       "role": "net",
       "title": "ゲームが動き出す合図",
       "file": "Game.cpp",
-      "find": "if (!network.CanControlPlayer())",
+      "find": "return network.CanControlPlayer();",
       "hl": "CanControlPlayer",
-      "what": "オンラインでは、サーバーが「プレイ中」になるまで操作・タイマー・当たり判定が止まったまま（絵は出る）。プレイ中になるには全員の「読み込み完了」の合図が要るが、ゲーム側からはまだ送っていない。ソロでは関係ない。",
+      "what": "オンラインでは、サーバーの状態が「プレイ中」の時だけ操作できる。読み込み中・カウントダウン中は止まったまま、接続が切れたり開始が取り消されたりしたらロビーへ戻る。プレイ中になるには全員の「読み込み完了」の合図が要るが、ゲーム側からはまだ送っていない。ソロでは関係ない。",
       "ex": "Game_Initialize() の最後で GetGameNetwork().SendLoadingComplete(); を呼ぶと合図を送れる",
-      "lineHint": "129"
+      "lineHint": "344"
     }
   ]
 }
