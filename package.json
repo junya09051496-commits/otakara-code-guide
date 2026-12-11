@@ -5,7 +5,7 @@
   "description": "オタカラ探犬隊 コードガイド（行番号を毎日自動で直す版）",
   "engines": { "node": ">=24" },
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test \"tests/*.test.mjs\"",
     "build": "node scripts/build.mjs --game game --out site"
   }
 }
